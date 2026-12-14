@@ -19,3 +19,8 @@ def recall(y,pred):
     tp, tn, fp, fn = confusion(y,pred)
     recal = tp/(tp+fn)
     return recal
+
+#Evaluation
+print("Test accuracy:", accuracy(y_test, pred))
+print("Test precision:", precision(y_test, pred))
+print("Test recall:",recall(y_test, pred))

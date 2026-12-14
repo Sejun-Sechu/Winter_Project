@@ -1,6 +1,5 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from sklearn.linear_model import LinearRegression, LogisticRegression
 
 def sigmoid(z):
     return 1/(1 + np.exp(-z))
@@ -30,26 +29,6 @@ def predict_prob(X, w, b):
 def predict(X, w, b, threshold=0.5):
     return (predict_prob(X, w, b) >= threshold).astype(int)
 
-def accuracy(y, pred):
-    return np.mean(pred == y)
-
-def confusion(y, pred):
-    tp = np.sum((pred == 1) & (y == 1))
-    tn = np.sum((pred == 0) & (y == 0))
-    fp = np.sum((pred == 1) & (y == 0))
-    fn = np.sum((pred == 0) & (y == 1))
-    return tp, tn, fp, fn
-
-def precision(y, pred):
-    tp, tn, fp, fn = confusion(y,pred)
-    prec =  tp/(tp+fp)
-    return prec
-
-def recall(y,pred):
-    tp, tn, fp, fn = confusion(y,pred)
-    recal = tp/(tp+fn)
-    return recal
-
 data = data.sort_values("Date").reset_index(drop=True)
 #chronological split
 cut = int(len(data) * 0.8)
@@ -76,11 +55,6 @@ w, b, loss = fit_logistic(X_train, y_train)
 
 #Test predictions
 pred = predict(X_test, w, b)
-
-#Evaluation
-print("Test accuracy:", accuracy(y_test, pred))
-print("Test precision:", precision(y_test, pred))
-print("Test recall:",recall(y_test, pred))
 
 #Plot loss
 plt.plot(loss)
