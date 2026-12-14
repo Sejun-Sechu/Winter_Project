@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AAPL Closing Price</title>
+    <link rel="stylesheet" href="./style.css">
+  </head>
+  <body>
+    <h1>AAPL Closing Price</h1>
+    <div class="chart-layout">
+      <div class="date-controls">
+        <label for="base-date">Reference date</label>
+        <select id="base-date"></select>
+      </div>
+      <div class="chart-panel">
+        <ul class="chart-legend" hidden>
+          <li><span class="past-key">━</span> Past closes</li>
+          <li><span class="future-key">━</span> Later closes</li>
+          <li><span class="reference-key">●</span> Reference date</li>
+        </ul>
+        <canvas id="price-chart"></canvas>
+      </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+      const dateSelect = document.getElementById("base-date");
+      console.log(dateSelect);
+      fetch("./prices.json")
+      .then(response => response.json())
+      .then(prices => {
+        const lastTen = prices.slice(-30);
+
+        for (const item of lastTen) {
+          dateSelect.add(new Option(item.date));
+        }
+        dateSelect.addEventListener("change", date => {
+          const selectedDate = dateSelect.value;
+          const index = prices.findIndex(item => item.date === selectedDate);
+          const past = prices.slice(index - 9, index + 1);
+          const future = prices.slice(index + 1, index + 6);
+          
+          Chart.getChart("price-chart")?.destroy();
+          const chartData = past.concat(future);
+
+          new Chart(document.getElementById("price-chart"), {
+            type: "line",
+            data: {
+              labels: chartData.map(item => item.date),
+              datasets: [{
+                label: "AAPL Closing Price",
+                data: chartData.map(item => item.close),
+                borderColor: "#e5e7eb",
+                segment: {
+                  borderColor: line => line.p1DataIndex >= past.length ? "#858585" : "#e5e7eb",
+                },
+                pointBackgroundColor: point => {
+                  if (point.dataIndex === past.length - 1) {
+                    return "#ef4444";
+                  }
+                  return point.dataIndex >= past.length ? "#858585" : "#e5e7eb"
+                },
+                pointBorderWidth : 0,
+                tension : 0,
+              }],
+            },
+            options: {plugins: {legend: {display: false }}},
+          });
+          document.querySelector(".chart-legend").hidden = false;
+        });
+      })
+    </script>
+  </body>
+</html>
