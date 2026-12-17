@@ -29,36 +29,34 @@ def predict_prob(X, w, b):
 def predict(X, w, b, threshold=0.5):
     return (predict_prob(X, w, b) >= threshold).astype(int)
 
-data = data.sort_values("Date").reset_index(drop=True)
-#chronological split
-cut = int(len(data) * 0.8)
+def prepare_data(data):
+    data = data.sort_values("Date").reset_index(drop=True)
+    #chronological split
+    cut = int(len(data) * 0.8)
 
-train = data.iloc[:cut]
-test = data.iloc[cut:]
+    train = data.iloc[:cut]
+    test = data.iloc[cut:]
 
-X_train = train.drop(columns=["y", "Date"]).values
-y_train = train["y"].values
+    X_train = train.drop(columns=["y", "Date"]).values
+    y_train = train["y"].values
 
-X_test = test.drop(columns=["y", "Date"]).values
-y_test  = test["y"].values
+    X_test = test.drop(columns=["y", "Date"]).values
+    y_test  = test["y"].values
 
-#standardisation using training stats only
-mean = X_train.mean(axis=0)
-std = X_train.std(axis=0)
-std[std == 0] = 1
+    #standardisation using training stats only
+    mean = X_train.mean(axis=0)
+    std = X_train.std(axis=0)
+    std[std == 0] = 1
 
-X_train = (X_train - mean) / std
-X_test = (X_test - mean) / std
+    X_train = (X_train - mean) / std
+    X_test = (X_test - mean) / std
 
-#Train
-w, b, loss = fit_logistic(X_train, y_train)
+    return X_train, y_train, X_test, y_test
 
-#Test predictions
-pred = predict(X_test, w, b)
 
-#Plot loss
-plt.plot(loss)
-plt.xlabel("Iteration")
-plt.ylabel("Binary Cross-Entropy Loss")
-plt.title("Training Loss")
-plt.show()
+def predict_from_data(data):
+    X_train, y_train, X_test, _ = prepare_data(data)
+    w, b, _ = fit_logistic(X_train, y_train)
+    return predict(X_test, w, b).tolist()
+
+
