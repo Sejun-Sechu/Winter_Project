@@ -20,6 +20,7 @@
           <li><span class="reference-key">●</span> Reference date</li>
         </ul>
         <canvas id="price-chart"></canvas>
+        <canvas id="prediction-chart"></canvas>
       </div>
     </div>
 
@@ -69,6 +70,32 @@
             options: {plugins: {legend: {display: false }}},
           });
           document.querySelector(".chart-legend").hidden = false;
+          const chartDataPre = ;
+
+          new Chart(document.getElementById("prediction-chart"), {
+            type: "line",
+            data: {
+              labels: chartData.map(item => item.date),
+              datasets: [{
+                label: "Prediction",
+                data: chartDataPre.map(item => item.close),
+                borderColor: "#e5e7eb",
+                segment: {
+                  borderColor: line => line.p1DataIndex >= past.length ? "#858585" : "#e5e7eb",
+                },
+                pointBackgroundColor: point => {
+                  if (point.dataIndex === past.length - 1) {
+                    return "#ef4444";
+                  }
+                  return point.dataIndex >= past.length ? "#858585" : "#e5e7eb"
+                },
+                pointBorderWidth : 0,
+                tension : 0,
+              }],
+            },
+            options: {plugins: {legend: {display: false }}},
+          });
+
         });
       })
     </script>

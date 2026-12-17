@@ -1,5 +1,4 @@
 import numpy as np
-import matplotlib.pyplot as plt
 
 def sigmoid(z):
     return 1/(1 + np.exp(-z))
@@ -29,13 +28,13 @@ def predict_prob(X, w, b):
 def predict(X, w, b, threshold=0.5):
     return (predict_prob(X, w, b) >= threshold).astype(int)
 
-def prepare_data(data):
+def prepare_data(data, test_data_num):
     data = data.sort_values("Date").reset_index(drop=True)
     #chronological split
-    cut = int(len(data) * 0.8)
+    labeled = data.dropna(subset=["y"])
 
-    train = data.iloc[:cut]
-    test = data.iloc[cut:]
+    train = labeled.iloc[:-test_data_num - 1]
+    test = data.iloc[train.index[-1] + 1:]
 
     X_train = train.drop(columns=["y", "Date"]).values
     y_train = train["y"].values
@@ -54,9 +53,9 @@ def prepare_data(data):
     return X_train, y_train, X_test, y_test
 
 
-def predict_from_data(data):
-    X_train, y_train, X_test, _ = prepare_data(data)
+def predict_from_data(data, test_data_num):
+    X_train, y_train, X_test, _ = prepare_data(data, test_data_num)
     w, b, _ = fit_logistic(X_train, y_train)
-    return predict(X_test, w, b).tolist()
+    return predict_prob(X_test, w, b).tolist()
 
 
