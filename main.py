@@ -15,9 +15,9 @@ if __name__ == "__main__":
     spy_return = (spy_close / spy_close.shift(1) - 1).rename("SPYReturn1D")
     prices = prices.join(spy_return, how="left")
 
-    all_features = ["Close", "Volume", "Return1D", "Return5D", "RelativeVolume", "SPYReturn1D"]
-    #features = all_features.copy()
-    features = ["Volume", "Return5D", "RelativeVolume", "SPYReturn1D"]
+    all_features = ["Close", "Volume", "Return1D", "Return5D", "MA5_ratio", "MA20_ratio", "Volatility_5d", "Volatility_20d", "RelativeVolume", "SPYReturn1D"]
+    #features = all_features.copy()                 
+    features = ["Return1D", "Return5D", "MA5_ratio", "MA20_ratio", "Volatility_5d", "Volatility_20d", "RelativeVolume", "SPYReturn1D"]
     data = prices[all_features].dropna(subset=["Close"]).reset_index().sort_values("Date")
     next_close = data["Close"].shift(-1)
     data["y"] = (next_close > data["Close"]).astype(int).where(next_close.notna())

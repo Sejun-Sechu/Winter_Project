@@ -19,6 +19,10 @@ def load_stock_data(ticker="AAPL", save_json=True):
     stock_history["Return5D"] = close / close.shift(5) - 1
     average_volume = volume.shift(1).rolling(20).mean()
     stock_history["RelativeVolume"] = volume / average_volume.where(average_volume > 0) - 1
+    stock_history["MA5_ratio"] = stock_history["Close"] / stock_history["Close"].rolling(5).mean() - 1
+    stock_history["MA20_ratio"] = stock_history["Close"] / stock_history["Close"].rolling(20).mean() - 1
+    stock_history["Volatility_5d"] = stock_history["Return1D"].rolling(5).std()
+    stock_history["Volatility_20d"] = stock_history["Return1D"].rolling(20).std()
 
     if not save_json:
         return stock_history
