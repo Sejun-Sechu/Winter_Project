@@ -29,9 +29,11 @@
     <script>
       const dateSelect = document.getElementById("base-date");
       console.log(dateSelect);
-      fetch("./prices.json")
-      .then(response => response.json())
-      .then(prices => {
+
+      Promise.all([
+        fetch("./prices.json").then(response => response.json()),
+        fetch("./predictions.json").then(response => response.json())
+      ]).then(([prices, predictions]) => {
         const lastTen = prices.slice(-30);
 
         for (const item of lastTen) {
@@ -70,7 +72,12 @@
             options: {plugins: {legend: {display: false }}},
           });
           document.querySelector(".chart-legend").hidden = false;
-          const chartDataPre = ;
+
+          Chart.getChart("prediction-chart")?.destroy();
+          const chartDataPre = [
+            ...past.map(day => predictions.find(item => item.date === day.date)?.pred ?? null),
+            ...future.map(() => null),
+          ];
 
           new Chart(document.getElementById("prediction-chart"), {
             type: "line",
@@ -78,25 +85,41 @@
               labels: chartData.map(item => item.date),
               datasets: [{
                 label: "Prediction",
-                data: chartDataPre.map(item => item.close),
+                data: chartDataPre,
                 borderColor: "#e5e7eb",
-                segment: {
-                  borderColor: line => line.p1DataIndex >= past.length ? "#858585" : "#e5e7eb",
-                },
                 pointBackgroundColor: point => {
                   if (point.dataIndex === past.length - 1) {
                     return "#ef4444";
                   }
-                  return point.dataIndex >= past.length ? "#858585" : "#e5e7eb"
+                  return "#e5e7eb";
                 },
                 pointBorderWidth : 0,
                 tension : 0,
               }],
             },
-            options: {plugins: {legend: {display: false }}},
+            options: {
+              aspectRatio: 4,
+              plugins: {legend: {display: false }},
+              scales: {
+                y: {
+                  min: 0.4,
+                  max: 0.6,
+                  ticks: {stepSize: 0.25, autoSkip: false},
+                  grid: {
+                    color: ({tick}) => tick?.value === 0.5 ? "#f59e0b" : "#383838",
+                    lineWidth: ({tick}) => tick?.value === 0.5 ? 1.2 : 1,
+                  },
+                },
+              },
+            },
           });
 
         });
+
+        dateSelect.selectedIndex = dateSelect.options.length - 1;
+        if (dateSelect.selectedIndex >= 0) {
+          dateSelect.dispatchEvent(new Event("change"));
+        }
       })
     </script>
   </body>

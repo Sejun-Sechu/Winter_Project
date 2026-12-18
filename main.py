@@ -6,21 +6,31 @@ from stock_data import load_stock_data
 
 
 if __name__ == "__main__":
+
     ticker = "AAPL"
     prices = load_stock_data(ticker)
+    spy_data = load_stock_data("SPY", save_json=False)
 
-    data = prices[["Close"]].dropna().reset_index().sort_values("Date")
+    spy_close = spy_data["Close"]
+    spy_return = (spy_close / spy_close.shift(1) - 1).rename("SPYReturn1D")
+    prices = prices.join(spy_return, how="left")
+
+    all_features = ["Close", "Volume", "Return1D", "Return5D", "RelativeVolume", "SPYReturn1D"]
+    #features = all_features.copy()
+    features = ["Volume", "Return5D", "RelativeVolume", "SPYReturn1D"]
+    data = prices[all_features].dropna(subset=["Close"]).reset_index().sort_values("Date")
     next_close = data["Close"].shift(-1)
-    has_next_close = next_close.notna()
-    direction = (next_close > data["Close"]).astype(int)
-    data["y"] = direction.where(has_next_close)
+    data["y"] = (next_close > data["Close"]).astype(int).where(next_close.notna())
 
-    test_data_num = 10
-    pred = predict_from_data(data, test_data_num)
+    data = data.dropna(subset=all_features)
+    data = data[["Date", *features, "y"]]
 
+    prediction_days = 39
     record = []
-    test_dates = data["Date"].tail(len(pred))
-    for date, p in zip(test_dates, pred):
+    for i in range(prediction_days - 1, -1, -1):
+        daily_data = data.iloc[:len(data) - i]
+        p = predict_from_data(daily_data)[-1]
+        date = daily_data["Date"].iloc[-1]
         record.append({
             "date": date.strftime("%Y-%m-%d"),
             "pred": p,

@@ -2,18 +2,29 @@ import yfinance as yf
 import json
 from pathlib import Path
 
-def load_stock_data(ticker="AAPL"):
+def load_stock_data(ticker="AAPL", save_json=True):
     stock = yf.Ticker(ticker)
-    prices = stock.history(
+    stock_history = stock.history(
         period="max",
         interval="1d",
         auto_adjust=False,
         actions=False,
     )
 
-    close = prices["Close"]
+    stock_history = stock_history.sort_index()
+    close = stock_history["Close"].dropna()
+    volume = stock_history.loc[close.index, "Volume"]
+
+    stock_history["Return1D"] = close / close.shift(1) - 1
+    stock_history["Return5D"] = close / close.shift(5) - 1
+    average_volume = volume.shift(1).rolling(20).mean()
+    stock_history["RelativeVolume"] = volume / average_volume.where(average_volume > 0) - 1
+
+    if not save_json:
+        return stock_history
+
     record = []
-    for date, price in close.dropna().items():
+    for date, price in close.items():
         record.append({
             "date": date.strftime("%Y-%m-%d"),
             "close": float(price),
@@ -23,5 +34,5 @@ def load_stock_data(ticker="AAPL"):
     with output_path.open("w", encoding="utf-8") as file:
         json.dump(record, file, indent=2)
 
-    return prices
+    return stock_history
 
