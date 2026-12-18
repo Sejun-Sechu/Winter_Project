@@ -13,14 +13,9 @@ def confusion(y, pred):
 def precision(y, pred):
     tp, tn, fp, fn = confusion(y,pred)
     prec =  tp/(tp+fp)
-    return prec
+    return prec if (tp+fp) > 0 else 0.0
 
 def recall(y,pred):
     tp, tn, fp, fn = confusion(y,pred)
     recal = tp/(tp+fn)
-    return recal
-
-#Evaluation
-print("Test accuracy:", accuracy(y_test, pred))
-print("Test precision:", precision(y_test, pred))
-print("Test recall:",recall(y_test, pred))
+    return recal if (tp+fn) > 0 else 0.0   
