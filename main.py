@@ -1,5 +1,5 @@
 import json
-from modeling.model import predict_from_data
+from modelling.model import predict_from_data
 from pathlib import Path
 
 from stock_data import load_stock_data
